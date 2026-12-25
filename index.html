@@ -3,727 +3,890 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title data-i18n="page_title">Lu Xunqi - Homepage</title>
-    <!-- 引入 Tailwind CSS 用于快速排版 -->
+    <title>Lu Xunqi | 盧 勲綺</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- 引入 FontAwesome 用于图标 -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
 
     <style>
-        /* 底层正文保持系统默认字体 */
-        body { font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", "Segoe UI", Roboto, Arial, sans-serif; }
+        :root {
+            --font-sans: -apple-system, BlinkMacSystemFont, "Helvetica Neue", "Segoe UI", Roboto, Arial, sans-serif;
+            --font-sans-zh: -apple-system, BlinkMacSystemFont, "Helvetica Neue", "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+            --font-sans-ja: -apple-system, BlinkMacSystemFont, "Helvetica Neue", "Segoe UI", "Hiragino Sans", "Yu Gothic UI", "Meiryo", sans-serif;
+            --font-serif: "Lora", Georgia, serif;
+            --font-serif-zh: "Lora", "Songti SC", "SimSun", Georgia, serif;
+            --font-serif-ja: "Lora", "Hiragino Mincho ProN", "Yu Mincho", Georgia, serif;
+        }
 
-        /* 把所有标题设置为 Lora 字体 */
-        h1, h2 { font-family: 'Lora', serif; }
+        body { font-family: var(--font-sans); }
+        html[lang="zh"] body { font-family: var(--font-sans-zh); }
+        html[lang="ja"] body { font-family: var(--font-sans-ja); }
+        [lang="zh-CN"] { font-family: var(--font-sans-zh); }
+
+        h1, h2 { font-family: var(--font-serif); }
+        html[lang="zh"] h1, html[lang="zh"] h2 { font-family: var(--font-serif-zh); }
+        html[lang="ja"] h1, html[lang="ja"] h2 { font-family: var(--font-serif-ja); }
+
+        ruby {
+            display: inline-flex;
+            flex-direction: column-reverse;
+            align-items: center;
+            vertical-align: bottom;
+            line-height: 1.15;
+        }
+        rp { display: none; }
+        rt {
+            font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+            font-size: 0.44em;
+            font-weight: 500;
+            letter-spacing: 0.14em;
+            color: #a3a3a3;
+            line-height: 1;
+            margin-bottom: 0.35em;
+        }
 
         ::-webkit-scrollbar { width: 8px; }
-        ::-webkit-scrollbar-track { background: #f1f1f1; }
-        ::-webkit-scrollbar-thumb { background: #888; border-radius: 4px; }
-        ::-webkit-scrollbar-thumb:hover { background: #555; }
+        ::-webkit-scrollbar-track { background: #f3f4f6; }
+        ::-webkit-scrollbar-thumb { background: #9ca3af; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #6b7280; }
 
-        .sidebar-link { transition: all 0.3s ease; }
-        .sidebar-link.active { color: #ffffff; font-weight: 700; background-color: rgba(255,255,255,0.1); }
-
-        /* 点击放大图片的简易 Lightbox */
-        #lightbox {
-            display: none; position: fixed; z-index: 50; left: 0; top: 0; width: 100%; height: 100%;
-            background-color: rgba(0, 0, 0, 0.85); justify-content: center; align-items: center; backdrop-filter: blur(4px);
+        .sidebar-link { transition: color 0.2s ease, background-color 0.2s ease; }
+        .sidebar-link.is-active {
+            color: #ffffff;
+            font-weight: 600;
+            background-color: rgba(255, 255, 255, 0.1);
         }
-        #lightbox img { max-width: 90%; max-height: 90vh; border-radius: 0.5rem; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5); animation: zoomIn 0.2s ease-out; }
-        @keyframes zoomIn { from { transform: scale(0.95); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+        #lightbox {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 50;
+            background-color: rgba(0, 0, 0, 0.86);
+            backdrop-filter: blur(4px);
+            justify-content: center;
+            align-items: center;
+            padding: 1.5rem;
+        }
+        #lightbox.is-open { display: flex; }
+        #lightbox img {
+            max-width: 92vw;
+            max-height: 90vh;
+            border-radius: 0.5rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            animation: lightbox-in 0.18s ease-out;
+        }
+        @keyframes lightbox-in {
+            from { transform: scale(0.96); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
     </style>
 </head>
 <body class="bg-white text-gray-800 antialiased flex flex-col md:flex-row min-h-screen relative">
 
-    <!-- 左侧导航栏 -->
     <aside class="md:w-80 bg-[#212121] text-gray-400 flex flex-col md:fixed h-auto md:h-screen shadow-2xl z-20">
-        <!-- 语言切换 -->
-        <div class="p-6 flex gap-3 text-sm font-semibold justify-center items-center border-b border-gray-700">
-            <button onclick="setLang('zh')" id="btn-zh" class="lang-btn hover:text-white transition-colors">中文</button>
-            <span class="text-gray-600">|</span>
-            <button onclick="setLang('en')" id="btn-en" class="lang-btn hover:text-white transition-colors">EN</button>
-            <span class="text-gray-600">|</span>
-            <button onclick="setLang('ja')" id="btn-ja" class="lang-btn hover:text-white transition-colors">日本語</button>
+        <div class="p-6 flex gap-3 text-sm font-semibold justify-center items-center border-b border-gray-700/80" role="group" aria-label="Language switcher">
+            <button type="button" data-lang="zh" class="lang-btn hover:text-white transition-colors">中文</button>
+            <span class="text-gray-600 select-none" aria-hidden="true">|</span>
+            <button type="button" data-lang="en" class="lang-btn hover:text-white transition-colors">EN</button>
+            <span class="text-gray-600 select-none" aria-hidden="true">|</span>
+            <button type="button" data-lang="ja" class="lang-btn hover:text-white transition-colors">日本語</button>
         </div>
 
-        <!-- 头像与个人信息区 -->
-        <div class="flex flex-col items-center pt-10 pb-6 px-4">
-            <img src="./avatar.jpg" alt="Profile" class="w-36 h-36 rounded-full mb-5 object-cover border-4 border-gray-700 shadow-lg bg-gray-500">
-            <h1 class="text-2xl font-bold text-white tracking-wide" data-i18n="name">Lu Xunqi</h1>
-
-            <!-- 三排身份信息 -->
-            <div class="text-sm mt-3 text-center text-gray-400 space-y-1.5 font-medium">
-                <p data-i18n="bio_line1"></p>
-                <p data-i18n="bio_line2"></p>
-                <p data-i18n="bio_line3"></p>
+        <div class="flex flex-col items-center pt-10 pb-6 px-6">
+            <img src="./avatar.jpg" alt="Lu Xunqi" class="w-36 h-36 rounded-full mb-5 object-cover border-4 border-gray-700 shadow-lg bg-gray-500">
+            <h1 class="text-2xl font-bold text-white tracking-wide leading-tight text-center" data-i18n-html="name">Lu Xunqi</h1>
+            <div class="text-sm mt-3 text-center text-gray-400 space-y-1 font-medium">
+                <p data-i18n="bio1"></p>
+                <p data-i18n="bio2"></p>
+                <p data-i18n="bio3"></p>
             </div>
         </div>
 
-        <!-- 菜单 -->
-        <nav class="flex-1 w-full mt-2 flex flex-col overflow-y-auto">
-            <a href="#about" class="sidebar-link block py-3 px-8 text-center hover:bg-gray-800 hover:text-white" data-i18n="nav_about">About Me</a>
-            <a href="#experience" class="sidebar-link block py-3 px-8 text-center hover:bg-gray-800 hover:text-white" data-i18n="nav_experience">Experience</a>
-            <a href="#projects" class="sidebar-link block py-3 px-8 text-center hover:bg-gray-800 hover:text-white" data-i18n="nav_projects">Projects</a>
-            <a href="#publications" class="sidebar-link block py-3 px-8 text-center hover:bg-gray-800 hover:text-white" data-i18n="nav_publications">Publications</a>
-            <a href="#awards" class="sidebar-link block py-3 px-8 text-center hover:bg-gray-800 hover:text-white" data-i18n="nav_awards">Awards</a>
+        <nav class="flex-1 w-full mt-2 flex flex-row flex-wrap justify-center md:flex-col md:justify-start overflow-y-auto px-4 md:px-0 pb-4 md:pb-0" aria-label="Primary">
+            <a href="#about" class="sidebar-link block py-2.5 md:py-3 px-4 md:px-8 text-center hover:bg-gray-800 hover:text-white" data-i18n="navAbout">About Me</a>
+            <a href="#experience" class="sidebar-link block py-2.5 md:py-3 px-4 md:px-8 text-center hover:bg-gray-800 hover:text-white" data-i18n="navExperience">Experience</a>
+            <a href="#projects" class="sidebar-link block py-2.5 md:py-3 px-4 md:px-8 text-center hover:bg-gray-800 hover:text-white" data-i18n="navProjects">Projects</a>
+            <a href="#publications" class="sidebar-link block py-2.5 md:py-3 px-4 md:px-8 text-center hover:bg-gray-800 hover:text-white" data-i18n="navPublications">Publications</a>
+            <a href="#awards" class="sidebar-link block py-2.5 md:py-3 px-4 md:px-8 text-center hover:bg-gray-800 hover:text-white" data-i18n="navAwards">Awards</a>
         </nav>
 
-        <!-- 社交链接 -->
         <div class="p-6 flex justify-center gap-6 text-xl bg-[#1a1a1a] border-t border-gray-800">
-            <a href="mailto:lxq.xunqi@gmail.com" class="hover:text-white transition-transform transform hover:scale-110" title="Email"><i class="fa-solid fa-envelope"></i></a>
-            <a href="https://www.linkedin.com/in/luxunqi/" class="hover:text-white transition-transform transform hover:scale-110" title="LinkedIn"><i class="fa-brands fa-linkedin"></i></a>
-            <a href="https://github.com/XunqiLU" class="hover:text-white transition-transform transform hover:scale-110" title="GitHub"><i class="fa-brands fa-github"></i></a>
+            <a href="mailto:lxq.xunqi@gmail.com" class="hover:text-white transition-transform hover:scale-110" aria-label="Email" title="Email">
+                <i class="fa-solid fa-envelope"></i>
+            </a>
+            <a href="https://www.linkedin.com/in/luxunqi/" target="_blank" rel="noopener noreferrer" class="hover:text-white transition-transform hover:scale-110" aria-label="LinkedIn" title="LinkedIn">
+                <i class="fa-brands fa-linkedin"></i>
+            </a>
+            <a href="https://github.com/XunqiLU" target="_blank" rel="noopener noreferrer" class="hover:text-white transition-transform hover:scale-110" aria-label="GitHub" title="GitHub">
+                <i class="fa-brands fa-github"></i>
+            </a>
         </div>
     </aside>
 
-    <!-- 右侧内容区 -->
     <main class="flex-1 md:ml-80 flex flex-col min-h-screen w-full">
 
-        <!-- ================== About Section ================== -->
         <section id="about" class="w-full bg-white py-16 md:py-24">
             <div class="max-w-5xl mx-auto px-8 md:px-12 lg:px-20">
-                <h2 class="text-4xl font-light text-gray-800 text-center tracking-wider mb-16" data-i18n="nav_about">About Me</h2>
-                <div class="flex flex-col lg:flex-row gap-16 mb-20 items-center lg:items-start">
+                <h2 class="text-4xl font-light text-gray-800 text-center tracking-wider mb-16" data-i18n="navAbout">About Me</h2>
+                <div class="flex flex-col lg:flex-row gap-14 mb-20 items-center lg:items-start">
                     <div class="order-2 lg:order-1 lg:w-2/3 text-lg text-gray-700 leading-relaxed space-y-6 w-full text-left">
-                        <p data-i18n="about_desc"></p>
-                        <p class="pt-2">
-                            <a href="./Curriculum_Vitae_luxunqi.pdf" target="_blank" class="inline-flex items-center text-blue-600 font-medium hover:text-blue-800 transition-colors border-b border-blue-200 hover:border-blue-600 pb-0.5">
-                                <i class="fa-solid fa-file-pdf mr-2"></i>
-                                <span data-i18n="download_cv">Download CV</span>
+                        <p data-i18n="aboutDesc"></p>
+                        <p class="pt-1">
+                            <a href="./Curriculum_Vitae_luxunqi.pdf" target="_blank" rel="noopener noreferrer" class="inline-flex items-center text-blue-600 font-medium hover:text-blue-800 transition-colors border-b border-blue-200 hover:border-blue-600 pb-0.5">
+                                <i class="fa-solid fa-file-pdf mr-2" aria-hidden="true"></i>
+                                <span data-i18n="downloadCv">Download CV</span>
                             </a>
                         </p>
                     </div>
                     <div class="order-1 lg:order-2 lg:w-1/3 flex justify-center lg:justify-end items-start w-full">
-                        <!-- 生活照 4:3 比例横向，使用 w-72 h-54 保证宽高比 -->
-                        <img src="./photo.jpg" alt="Lifestyle Photo" class="w-72 h-[216px] object-cover rounded-2xl shadow-md bg-gray-100 aspect-[4/3]">
+                        <img src="./photo.jpg" alt="Lu Xunqi" class="w-72 aspect-[4/3] object-cover rounded-2xl shadow-md bg-gray-100">
                     </div>
                 </div>
 
-                <div class="grid grid-cols-1 lg:grid-cols-2 gap-16">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-14">
                     <div>
-                        <h3 class="text-xl font-bold text-gray-900 mb-8" data-i18n="interests_title">Interests</h3>
-                        <!-- 兴趣列表自动生成容器 -->
-                        <ul id="interests-list" class="list-none space-y-5 text-gray-700 text-lg font-medium"></ul>
+                        <h3 class="text-xl font-bold text-gray-900 mb-6" data-i18n="interestsTitle">Interests</h3>
+                        <ul id="interests-list" class="list-none space-y-4 text-gray-700 text-lg font-medium"></ul>
                     </div>
                     <div>
-                        <h3 class="text-xl font-bold text-gray-900 mb-8" data-i18n="edu_title">Education</h3>
-                        <!-- 教育列表自动生成容器 -->
-                        <ul id="education-list" class="list-none space-y-8 text-gray-700"></ul>
+                        <h3 class="text-xl font-bold text-gray-900 mb-6" data-i18n="eduTitle">Education</h3>
+                        <ul id="education-list" class="list-none space-y-6 text-gray-700"></ul>
                     </div>
                 </div>
             </div>
         </section>
 
-        <!-- ================== Experience Section ================== -->
         <section id="experience" class="w-full bg-gray-100 py-16 md:py-24 border-y border-gray-200">
             <div class="max-w-5xl mx-auto px-8 md:px-12 lg:px-20">
-                <h2 class="text-4xl font-light text-gray-800 text-center tracking-wider mb-20" data-i18n="nav_experience">Experience</h2>
-                <!-- 经历列表自动生成容器 -->
-                <div id="experience-list" class="space-y-16"></div>
+                <h2 class="text-4xl font-light text-gray-800 text-center tracking-wider mb-16" data-i18n="navExperience">Experience</h2>
+                <div id="experience-list" class="space-y-12"></div>
             </div>
         </section>
 
-        <!-- ================== Projects Section ================== -->
         <section id="projects" class="w-full bg-white py-16 md:py-24">
             <div class="max-w-5xl mx-auto px-8 md:px-12 lg:px-20">
-                <h2 class="text-4xl font-light text-gray-800 text-center tracking-wider mb-20" data-i18n="nav_projects">Projects</h2>
-                <!-- 项目列表自动生成容器 -->
-                <div id="projects-list" class="space-y-20"></div>
+                <h2 class="text-4xl font-light text-gray-800 text-center tracking-wider mb-16" data-i18n="navProjects">Projects</h2>
+                <div id="projects-list" class="space-y-16"></div>
             </div>
         </section>
 
-        <!-- ================== Publications Section ================== -->
         <section id="publications" class="w-full bg-gray-100 py-16 md:py-24 border-y border-gray-200">
-            <div class="max-w-5xl mx-auto px-8 md:px-12 lg:px-20 text-center">
-                <h2 class="text-4xl font-light text-gray-800 text-center tracking-wider mb-12" data-i18n="nav_publications">Publications</h2>
+            <div class="max-w-5xl mx-auto px-8 md:px-12 lg:px-20">
+                <h2 class="text-4xl font-light text-gray-800 text-center tracking-wider mb-12" data-i18n="navPublications">Publications</h2>
                 <div class="flex justify-center">
-                    <!-- 出版物列表自动生成容器 -->
-                    <ul id="publications-list" class="list-disc list-outside ml-7 space-y-5 text-gray-700 text-lg leading-relaxed max-w-3xl text-left"></ul>
+                    <ul id="publications-list" class="list-disc list-outside ml-6 space-y-5 text-gray-700 text-lg leading-relaxed max-w-3xl text-left"></ul>
                 </div>
             </div>
         </section>
 
-        <!-- ================== Awards Section ================== -->
         <section id="awards" class="w-full bg-white py-16 md:py-24">
             <div class="max-w-5xl mx-auto px-8 md:px-12 lg:px-20">
-                <h2 class="text-4xl font-light text-gray-800 text-center tracking-wider mb-16" data-i18n="nav_awards">Awards</h2>
-                <div class="flex justify-center">
-                    <!-- 奖项列表自动生成容器 -->
-                    <ul id="awards-list" class="list-none space-y-5 text-gray-700 text-lg leading-relaxed max-w-3xl"></ul>
+                <h2 class="text-4xl font-light text-gray-800 text-center tracking-wider mb-14" data-i18n="navAwards">Awards</h2>
+                <div class="max-w-3xl mx-auto">
+                    <ul id="awards-list" class="list-none space-y-4 text-gray-700 text-base md:text-lg leading-relaxed"></ul>
                 </div>
             </div>
         </section>
 
-        <!-- ================== Footer ================== -->
         <footer class="w-full mt-auto border-t border-gray-200 py-10 bg-gray-100">
-            <div class="max-w-5xl mx-auto px-8 md:px-12 lg:px-20 flex justify-center items-center">
-                <p class="text-sm text-gray-400 text-center tracking-wider font-medium">&copy; Copyright Lu Xunqi. All Rights Reserved.</p>
+            <div class="max-w-5xl mx-auto px-8 md:px-12 lg:px-20 text-center">
+                <p class="text-sm text-gray-400 tracking-wider font-medium">&copy; 2026 Lu Xunqi. All Rights Reserved.</p>
             </div>
         </footer>
     </main>
 
-    <!-- 用于放大显示图片的占位遮罩 -->
-    <div id="lightbox" onclick="closeLightbox()">
-        <img id="lightbox-img" src="" alt="Enlarged view">
+    <div id="lightbox" role="dialog" aria-modal="true" aria-hidden="true">
+        <button type="button" id="lightbox-close" class="fixed top-6 right-6 w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors" aria-label="Close preview">
+            <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+        <img id="lightbox-img" src="" alt="Project preview">
     </div>
 
-    <!-- 悬浮按钮 -->
-    <button id="scrollTopBtn" onclick="scrollToTop()" class="fixed bottom-8 right-8 w-14 h-14 bg-[#212121] text-white rounded-full shadow-lg hover:bg-gray-800 hover:shadow-2xl hover:-translate-y-1 transition-all duration-300 ease-out flex justify-center items-center z-50 opacity-0 pointer-events-none translate-y-4">
-        <i class="fa-solid fa-arrow-up text-xl"></i>
+    <button type="button" id="scroll-top" aria-label="Back to top" class="fixed bottom-8 right-8 w-12 h-12 bg-[#212121] text-white rounded-full shadow-lg hover:bg-gray-800 hover:shadow-xl hover:-translate-y-0.5 transition-all duration-200 flex justify-center items-center z-40 opacity-0 pointer-events-none translate-y-3">
+        <i class="fa-solid fa-arrow-up"></i>
     </button>
 
-
-    <!-- ========================================================================================= -->
-    <!--                                  【内容数据编辑中心】                                       -->
-    <!-- ========================================================================================= -->
     <script>
-        // -------------------------------------------------------------------------
-        // 1. 静态翻译区（对应页面中不需要增减条目的地方，如简介、标题）
-        // -------------------------------------------------------------------------
-        const staticTexts = {
-            en: {
-                page_title: "Lu Xunqi | 盧 勲綺",
-                name: "Lu Xunqi",
-                // 左侧三行身份信息
-                bio_line1: "Research Student",
-                bio_line2: "University of Tsukuba",
-                bio_line3: "II-Research Lab",
+    (() => {
+        'use strict';
 
-                nav_about: "About Me",
-                nav_experience: "Experience",
-                nav_projects: "Projects",
-                nav_publications: "Publications",
-                nav_awards: "Awards",
+        // ---- Site Content ----
+        const SITE = {
+            defaultLang: 'en',
 
-                about_desc: "Hello, welcome to my homepage! I am Lu Xunqi, born in Sichuan, China in 2004. Currently, I'm a research student in II-Research (Information Intelligence Research) Lab of the University of Tsukuba. My research interests lie in Machine Learning (ML) and Human-Computer Interaction (HCI), specifically in Large Language Models (LLMs).",
-                download_cv: "Download my CV (Oct. 2026) here",
-                interests_title: "Interests",
-                edu_title: "Education"
+            i18n: {
+                en: {
+                    pageTitle: 'Lu Xunqi | 盧 勲綺',
+                    name: 'Lu Xunqi',
+                    bio1: 'Research Student',
+                    bio2: 'University of Tsukuba',
+                    bio3: 'II-Research Lab',
+                    navAbout: 'About Me',
+                    navExperience: 'Experience',
+                    navProjects: 'Projects',
+                    navPublications: 'Publications',
+                    navAwards: 'Awards',
+                    aboutDesc: 'Hello, and welcome to my homepage! I am Xunqi Lu, originally from Sichuan, China, and currently a research student in the II-Research Lab at the University of Tsukuba. Deeply drawn to a human-centered philosophy, I aspire to pursue research in Human-Computer Interaction (HCI)—exploring how cutting-edge AI and computing technologies can be shaped into interactive systems and experiences that genuinely enhance human well-being. Alongside HCI, I am also strongly interested in Large Language Models (LLMs), particularly Multimodal Large Language Models (MLLMs).',
+                    downloadCv: 'Download CV (Oct. 2026)',
+                    interestsTitle: 'Interests',
+                    eduTitle: 'Education'
+                },
+                zh: {
+                    pageTitle: '卢勋琦 | Lu Xunqi',
+                    name: '卢勋琦',
+                    bio1: '研究生',
+                    bio2: '筑波大学',
+                    bio3: 'II-Research 实验室',
+                    navAbout: '简介',
+                    navExperience: '经历',
+                    navProjects: '项目',
+                    navPublications: '论文',
+                    navAwards: '荣誉',
+                    aboutDesc: '您好，欢迎访问我的个人主页！我叫卢勋琦，来自中国四川，现为筑波大学 II-Research 实验室研究生（Research Student）。我深为认同以人为本的理念，希望从事人机交互（HCI）方向的研究，探索如何运用前沿人工智能与计算技术，设计出能够切实提升人们幸福感的交互系统与体验。与此同时，我也对大语言模型（LLMs）——尤其是多模态大语言模型（MLLMs）——抱有浓厚兴趣。',
+                    downloadCv: '下载个人简历（CV · 2026年10月）',
+                    interestsTitle: '研究兴趣',
+                    eduTitle: '教育背景'
+                },
+                ja: {
+                    pageTitle: '盧 勲綺 | Lu Xunqi',
+                    name: '<ruby>盧<rp>(</rp><rt>ろ</rt><rp>)</rp></ruby><span class="inline-block w-2"></span><ruby>勲綺<rp>(</rp><rt>いさき</rt><rp>)</rp></ruby>',
+                    bio1: '研究生',
+                    bio2: '筑波大学',
+                    bio3: '情報知能研究室',
+                    navAbout: '紹介',
+                    navExperience: '経歴',
+                    navProjects: 'プロジェクト',
+                    navPublications: '論文',
+                    navAwards: '受賞歴',
+                    aboutDesc: 'こんにちは、私のホームページへようこそ。盧 勲綺と申します。中国・四川省出身で、現在は筑波大学の情報知能研究室に研究生として在籍しています。私自身は人間中心の理念に深く共感しており、ヒューマン・コンピュータ・インタラクション（HCI）分野の研究に取り組みたいと考えています。先端的な AI をはじめとする計算技術を活用し、人々の暮らしに本質的な幸福感（ウェルビーイング）をもたらすシステムや体験をデザインすることが目標です。あわせて、大規模言語モデル（LLMs）、とりわけマルチモーダル大規模言語モデル（MLLMs）にも強い関心を持っています。',
+                    downloadCv: '履歴書（CV・2026年10月）をダウンロード',
+                    interestsTitle: '興味・関心',
+                    eduTitle: '学歴'
+                }
             },
-            zh: {
-                page_title: "卢勋琦",
-                name: "卢勋琦",
 
-                bio_line1: "研究生",
-                bio_line2: "筑波大学",
-                bio_line3: "II-Research实验室",
-
-                nav_about: "简介",
-                nav_experience: "经历",
-                nav_projects: "项目",
-                nav_publications: "出版",
-                nav_awards: "荣誉",
-
-                about_desc: "您好，欢迎来到我的个人主页！我叫卢勋琦，2004年出生于中国四川，现在是筑波大学 II-Research (Information Intelligence Research) 实验室的一名研究生。我的研究兴趣在于机器学习 (ML) 和人机交互 (HCI) 领域，特别是大语言模型 (LLMs) 方向。",
-                download_cv: "Download my CV (Oct. 2026) here",
-                interests_title: "兴趣",
-                edu_title: "教育背景"
-            },
-            ja: {
-                page_title: "盧 勲綺 | Lu Xunqi",
-                name: "盧 勲綺",
-
-                bio_line1: "研究生",
-                bio_line2: "筑波大学",
-                bio_line3: "II-Research研究室",
-
-                nav_about: "紹介",
-                nav_experience: "経歴",
-                nav_projects: "プロジェクト",
-                nav_publications: "出版物",
-                nav_awards: "受賞歴",
-
-                about_desc: "こんにちは！私のホームページへようこそ。盧 勲綺（ロ クンキ）と申します。2004年に中国の四川省で生まれ、現在は筑波大学の II-Research (Information Intelligence Research) 研究室の研究生です。研究の関心は機械学習 (ML) とヒューマン・コンピュータ・インタラクション (HCI) の分野にあり、特に大規模言語モデル (LLMs) です。",
-                download_cv: "Download my CV (Oct. 2026) here",
-                interests_title: "興味・関心",
-                edu_title: "学歴"
-            }
-        };
-
-        // -------------------------------------------------------------------------
-        // 2. 动态列表数据区（核心区！增加、删除、修改项目都在这里操作）
-        // -------------------------------------------------------------------------
-        const homepageData = {
-
-            // ★ 兴趣列表 ★
             interests: [
-                { en: "Large Language Models (LLMs)", zh: "大语言模型 (LLMs)", ja: "大規模言語モデル (LLMs)" },
-                { en: "Human-Computer Interaction (HCI)", zh: "人机交互 (HCI)", ja: "ヒューマン・コンピュータ・インタラクション (HCI)" },
-                { en: "Machine Learning (ML)", zh: "机器学习 (ML)", ja: "機械学習 (ML)" }
+                { en: 'Human-Computer Interaction (HCI)', zh: '人机交互 (HCI)', ja: 'ヒューマン・コンピュータ・インタラクション (HCI)' },
+                { en: 'Multimodal Large Language Models (MLLMs)', zh: '多模态大语言模型 (MLLMs)', ja: 'マルチモーダル大規模言語モデル (MLLMs)' },
+                { en: 'Large Language Models (LLMs)', zh: '大语言模型 (LLMs)', ja: '大規模言語モデル (LLMs)' },
+                { en: 'Machine Learning (ML)', zh: '机器学习 (ML)', ja: '機械学習 (ML)' }
             ],
 
-            // ★ 教育列表 ★
             education: [
                 {
-                    en: { degree: "B.E. in Remote Sensing Science and Technology", school: "Hefei University of Technology"},
-                    zh: { degree: "遥感科学与技术 工学学士", school: "合肥工业大学"},
-                    ja: { degree: "リモートセンシング科学技術 学士", school: "合肥工業大学"}
+                    en: { degree: 'B.E. in Remote Sensing Science and Technology', school: 'Hefei University of Technology (2021 – 2025)' },
+                    zh: { degree: '遥感科学与技术 工学学士', school: '合肥工业大学（2021 – 2025）' },
+                    ja: { degree: 'リモートセンシング科学技術 学士', school: '合肥工業大学（2021 – 2025）' }
                 }
             ],
 
-            // ★ 经历列表 ★
-            // - logo: 填入图片路径
-            // - isCurrent: 填 true (显示实心蓝点), 填 false (显示空心点)
             experiences: [
                 {
-                    logo: "./logo/tsukuba.jpg",
-                    isCurrent: true,
+                    logo: './logo/tsukuba.jpg',
+                    current: true,
                     en: {
-                        role: "Research Student", time: "Oct. 2026 - Present ・ Ibaraki, Japan", org: "Information Intelligence (II-Research Lab), University of Tsukuba",
+                        role: 'Research Student',
+                        time: 'Oct. 2026 – Present · Ibaraki, Japan',
+                        org: 'Information Intelligence Research Lab (II-Research Lab), University of Tsukuba',
                         desc: [
-                            "NTCIR-19 Conference FEHU (Fact-based Event-centric Human-value Understanding) Task",
-                            "Ongoing Research — Keywords: Large Language Models (LLMs), Human Value Alignment, Multi-turn Dialogue",
-                            "Shonan Offsite 2026"
+                            'NTCIR-19 FEHU Task (Tokyo, Dec. 2026): Co-first author of the IIUoT team; led the main experiments and solely designed the poster and delivered the conference presentation in Tokyo. Built a unified JSON generation and LoRA SFT pipeline on Qwen3-8B with rare-label and direction-aware oversampling, achieving official test Micro-F1 scores of 70.42 / 59.79 / 52.33 / 46.68 across Tasks 1a–2b.',
+                            'Shonan Offsite 2026: Delivered a research presentation on identifying human values reflected in multi-turn user–LLM dialogues.'
                         ]
                     },
                     zh: {
-                        role: "研究生", time: "2026年10月 - 至今 ・ 日本茨城", org: "筑波大学 II-Research Lab",
+                        role: '研究生',
+                        time: '2026年10月 – 至今 · 日本茨城',
+                        org: '筑波大学 II-Research 实验室（情报智能研究室）',
                         desc: [
-                            "NTCIR-19 会议 FEHU (基于事实与事件中心的人类价值观理解) 任务",
-                            "在研课题——关键词：大语言模型 (LLMs)、人类价值观对齐、多轮对话交互",
-                            "2026湘南研讨会"
+                            'NTCIR-19 FEHU 任务（东京，2026年12月）：作为 IIUoT 团队共同第一作者，负责主要实验，并独立完成海报设计与东京现场发表；基于 Qwen3-8B 构建统一结构化 JSON 生成与针对性过采样 LoRA 微调流程，在官方评测四个子任务上分别取得 70.42 / 59.79 / 52.33 / 46.68 的 Micro-F1。',
+                            'Shonan Offsite 2026：围绕多轮人机对话中所反映的人类价值观识别作研究报告。'
                         ]
                     },
                     ja: {
-                        role: "研究生", time: "2026年10月 - 現在 ・ 筑波", org: "筑波大学 情報知能研究室",
+                        role: '研究生',
+                        time: '2026年10月 – 現在 · 茨城・つくば',
+                        org: '筑波大学 情報知能研究室',
                         desc: [
-                            "NTCIR-19 カンファレンス FEHU (事実・イベント中心の人間的価値観理解) タスク",
-                            "進行中の研究——キーワード：大規模言語モデル (LLMs)、人間的価値観アライメント、マルチターン対話",
-                            "湘南オフサイト2026"
+                            'NTCIR-19 FEHU タスク（東京・2026年12月）：IIUoT チームの共同筆頭著者として主要な実験を担当し、ポスター制作および東京での現地発表を単独で担当。Qwen3-8B を用いた統一 JSON 生成と希少ラベル・方向考慮型オーバーサンプリングによる LoRA 微調整を構築し、公式テストの 4 サブタスクで Micro-F1 70.42 / 59.79 / 52.33 / 46.68 を達成。',
+                            'Shonan Offsite 2026：マルチターン対話に反映された人間的価値観の識別をテーマに研究発表を実施。'
                         ]
                     }
                 },
                 {
-                    logo: "./logo/assistant.jpg",
-                    isCurrent: false,
+                    logo: './logo/assistant.jpg',
+                    current: false,
                     en: {
-                        role: "Research Assistant", time: "Jun. 2025 - Mar. 2026 ・ Anhui, China", org: "Hefei University of Technology",
-                        desc: ["Project title: Multi-level Collaborative Identification of Dominant Forest Tree Species Using Spaceborne Multi-source Remote Sensing Data"]
-                    },
-                    zh: {
-                        role: "科研助理", time: "2025年6月 - 2026年3月 ・ 安徽合肥", org: "合肥工业大学",
-                        desc: ["“星载多源遥感信息多层级协同的森林优势树种分类识别方法”项目科研助理"]
-                    },
-                    ja: {
-                        role: "研究アシスタント", time: "2025年6月 - 2026年3月 ・ 中国安徽", org: "合肥工業大学",
-                        desc: ["プロジェクト：星載多源遥感情報多層級協同の森林優勢樹種分類識別方法"]
-                    }
-                },
-                {
-                    logo: "./logo/intern.jpg",
-                    isCurrent: false,
-                    en: {
-                        role: "Intern", time: "Jul. 2023 - Jun. 2024 ・ Anhui, China", org: "Institute of Artificial Intelligence, Hefei Comprehensive National Science Center",
+                        role: 'Research Assistant',
+                        time: 'Jun. 2025 – Mar. 2026 · Anhui, China',
+                        org: 'Hefei University of Technology',
                         desc: [
-                            "Project title: Research and Application of Ubiquitous Psychological Computing and Interactive Intervention Technology",
-                            "Assisted with literature surveys on intelligent agents and community intelligence",
-                            "Evaluated as EXCELLENT in the comprehensive performance assessment"
+                            'Project: Multi-level Collaborative Identification of Dominant Forest Tree Species Using Spaceborne Multi-source Remote Sensing Data.'
                         ]
                     },
                     zh: {
-                        role: "实习生", time: "2023年7月 - 2024年6月 ・ 安徽合肥", org: "合肥综合性国家科学中心人工智能研究院（安徽省人工智能实验室）",
+                        role: '科研助理',
+                        time: '2025年6月 – 2026年3月 · 安徽合肥',
+                        org: '合肥工业大学',
                         desc: [
-                            "实习项目：普适心理计算与交互干预技术研究及应用",
-                            "参与智能体与社群智能相关的文献调研等工作",
-                            "实习期间综合评定等级为优秀"
+                            '“星载多源遥感信息多层级协同的森林优势树种分类识别方法”项目科研助理。'
                         ]
                     },
                     ja: {
-                        role: "インターン", time: "2023年7月 - 2024年6月 ・ 中国安徽", org: "合肥総合国家科学センター人工知能研究院(安徽省人工知能実験室)",
+                        role: '研究アシスタント',
+                        time: '2025年6月 – 2026年3月 · 中国・安徽',
+                        org: '合肥工業大学',
                         desc: [
-                            "プロジェクト：ユビキタス心理コンピューティングと相互介入技術の研究と応用",
-                            "エージェントとコミュニティ知能に関する文献調査などの業務に参加",
-                            "総合評価で「優秀」を獲得"
+                            'プロジェクト：衛星搭載マルチソースリモートセンシング情報を用いた多階層協調型森林優占樹種識別手法。'
                         ]
                     }
                 },
                 {
-                    logo: "./logo/hfut.jpg",
-                    isCurrent: false,
+                    logo: './logo/intern.jpg',
+                    current: false,
                     en: {
-                        role: "NLP Team Member", time: "Jul. 2022 - Jun. 2025 ・ Anhui, China", org: "Multimodal Affective Computing Lab (MAC-Lab)",
+                        role: 'Intern',
+                        time: 'Jul. 2023 – Jun. 2024 · Anhui, China',
+                        org: 'Institute of Artificial Intelligence, Hefei Comprehensive National Science Center',
                         desc: [
-                            "Conducted research on a heterogeneous graph neural network for mathematical reasoning",
-                            "Assisted on the research of a bottom-up graph neural network for expression solving"
+                            'Project: Research and Application of Ubiquitous Psychological Computing and Interactive Intervention Technology.',
+                            'Assisted with literature surveys on intelligent agents and community intelligence, science communication writing, and project report preparation.',
+                            'Evaluated as EXCELLENT in the comprehensive performance assessment.'
                         ]
                     },
                     zh: {
-                        role: "NLP团队成员", time: "2022年7月 - 2025年6月 ・ 安徽合肥", org: "MAC-Lab (多模态情感计算实验室)",
+                        role: '实习生',
+                        time: '2023年7月 – 2024年6月 · 安徽合肥',
+                        org: '合肥综合性国家科学中心人工智能研究院（安徽省人工智能实验室）',
                         desc: [
-                            "主导“基于异构图神经网络的数学推理”项目研究",
-                            "参与“基于自底向上图表示学习的符号表达式求解”研究工作"
+                            '实习项目：普适心理计算与交互干预技术研究及应用。',
+                            '参与智能体与社群智能相关文献调研、科普文章撰写及科研报告整理等工作。',
+                            '实习期间综合评定等级为优秀。'
                         ]
                     },
                     ja: {
-                        role: "NLPチームメンバー", time: "2022年7月 - 2025年6月 ・ 中国安徽", org: "MAC-Lab (マルチモーダル感情計算ラボ)",
+                        role: 'インターン',
+                        time: '2023年7月 – 2024年6月 · 中国・安徽',
+                        org: '合肥総合国家科学センター人工知能研究院（安徽省人工知能実験室）',
                         desc: [
-                            "「数学的推論のための異種グラフニューラルネットワーク」プロジェクトを研究",
-                            "「数式を解くためのボトムアップグラフ表現学習」の研究を補佐"
+                            'プロジェクト：ユビキタス心理コンピューティングおよびインタラクティブ介入技術の研究と応用。',
+                            'インテリジェントエージェントとコミュニティ知能に関する文献調査、解説記事の執筆、研究報告書の整理を担当。',
+                            '総合評価にて「優秀」を獲得。'
                         ]
                     }
                 },
                 {
-                    logo: "./logo/hfut.jpg",
-                    isCurrent: false,
+                    logo: './logo/hfut.jpg',
+                    current: false,
                     en: {
-                        role: "Undergraduate Student", time: "Sep. 2021 - Jun. 2025 ・ Anhui, China", org: "Hefei University of Technology",
+                        role: 'NLP Team Member',
+                        time: 'Jul. 2022 – Jun. 2025 · Anhui, China',
+                        org: 'Multimodal Affective Computing Lab (MAC-Lab)',
                         desc: [
-                            "Academic Representative (Sep. 2022 – Jun. 2025)",
-                            "Volunteer at SMP 2023 (The 11th China National Conference on Social Media Processing) (Nov. 2023)",
-                            "Participated in Summer \"Sanxiaxiang\" Rural Volunteer Activities (Summer 2023)",
-                            "Director of the Student Community Self-Governance Committee (Oct. 2021 – Jul. 2023, awarded Advanced Individual)",
-                            "Member of the Student Union (Sep. 2021 – Jul. 2022), Department Head (Sep. 2022 – Jul. 2023)",
-                            "Member of the New Media Center (Sep. 2021 – Jul. 2022)"
+                            'Led research on a heterogeneous graph neural network for mathematical reasoning.',
+                            'Participated in core technical discussions and model refinement for bottom-up graph representation learning in symbolic expression solving.'
                         ]
                     },
                     zh: {
-                        role: "本科生", time: "2021年9月 - 2025年6月 ・ 安徽合肥", org: "合肥工业大学",
+                        role: 'NLP 团队成员',
+                        time: '2022年7月 – 2025年6月 · 安徽合肥',
+                        org: 'MAC-Lab（多模态情感计算实验室）',
                         desc: [
-                            "学习委员 (2022年9月 – 2025年6月)",
-                            "SMP 2023 (第十一届全国社会媒体处理大会) 志愿者 (2023年11月)",
-                            "三下乡志愿活动参与者 (2023年夏)",
-                            "学生社区自律委员会主任 (2021年10月 – 2023年7月，荣获先进个人)",
-                            "院学生会成员 (2021年9月 – 2022年7月)，部长 (2022年9月 – 2023年7月)",
-                            "新媒体中心成员 (2021年9月 – 2022年7月)"
+                            '主导“基于异构图神经网络的数学推理”项目研究。',
+                            '参与“面向符号表达式求解的自底向上图表示学习”核心技术讨论与模型完善工作。'
                         ]
                     },
                     ja: {
-                        role: "学部生", time: "2021年9月 - 2025年6月 ・ 中国安徽", org: "合肥工業大学",
+                        role: 'NLP チームメンバー',
+                        time: '2022年7月 – 2025年6月 · 中国・安徽',
+                        org: 'MAC-Lab（マルチモーダル感情計算ラボ）',
                         desc: [
-                            "学習委員 (2022年9月 – 2025年6月)",
-                            "SMP 2023 (第11回中国ソーシャルメディア処理会議) ボランティア (2023年11月)",
-                            "三下郷（農村ボランティア）活動参加 (2023年夏)",
-                            "学生コミュニティ自律委員会 主任 (2021年10月 – 2023年7月、先進個人を受賞)",
-                            "学生会 メンバー (2021年9月 – 2022年7月)、部長 (2022年9月 – 2023年7月)",
-                            "ニューメディアセンター メンバー (2021年9月 – 2022年7月)"
+                            '「数学的推論のための異種グラフニューラルネットワーク」プロジェクトを主導。',
+                            '「数式解法のためのボトムアップグラフ表現学習」における技術議論およびモデル改善に参画。'
+                        ]
+                    }
+                },
+                {
+                    logo: './logo/hfut.jpg',
+                    current: false,
+                    en: {
+                        role: 'Undergraduate Student',
+                        time: 'Sep. 2021 – Jun. 2025 · Anhui, China',
+                        org: 'Hefei University of Technology',
+                        desc: [
+                            'Study Secretary / Academic Representative (Sep. 2022 – Jun. 2025)',
+                            'Volunteer at SMP 2023 (11th China National Conference on Social Media Processing) (Nov. 2023)',
+                            'Participant, Summer "Sanxiaxiang" Rural Volunteer Program (Jul. – Aug. 2023)',
+                            'Director, Student Community Self-Governance Committee (Oct. 2021 – Jul. 2023; awarded Advanced Individual)',
+                            'Student Union Member (Sep. 2021 – Jul. 2022) and Department Head (Sep. 2022 – Jul. 2023)',
+                            'New Media Center Member (Sep. 2021 – Jul. 2022)'
+                        ]
+                    },
+                    zh: {
+                        role: '本科生',
+                        time: '2021年9月 – 2025年6月 · 安徽合肥',
+                        org: '合肥工业大学',
+                        desc: [
+                            '学习委员（2022年9月 – 2025年6月）',
+                            'SMP 2023（第十一届全国社会媒体处理大会）志愿者（2023年11月）',
+                            '暑期“三下乡”志愿活动参与者（2023年7月 – 8月）',
+                            '学生社区自律委员会主任（2021年10月 – 2023年7月，荣获先进个人）',
+                            '院学生会成员（2021年9月 – 2022年7月）、部长（2022年9月 – 2023年7月）',
+                            '新媒体中心成员（2021年9月 – 2022年7月）'
+                        ]
+                    },
+                    ja: {
+                        role: '学部生',
+                        time: '2021年9月 – 2025年6月 · 中国・安徽',
+                        org: '合肥工業大学',
+                        desc: [
+                            '学習委員（2022年9月 – 2025年6月）',
+                            'SMP 2023（第11回中国ソーシャルメディア処理会議）ボランティア（2023年11月）',
+                            '夏季「三下郷」農村ボランティア活動参加（2023年7月 – 8月）',
+                            '学生コミュニティ自律委員会 主任（2021年10月 – 2023年7月、先進個人受賞）',
+                            '学生会 メンバー（2021年9月 – 2022年7月）、部長（2022年9月 – 2023年7月）',
+                            'ニューメディアセンター メンバー（2021年9月 – 2022年7月）'
                         ]
                     }
                 }
             ],
 
-            // ★ 项目列表 ★
             projects: [
                 {
-                    img: "./projects/3.jpg",
-                    tags: ["LLMs", "Human Value Alignment", "Multi-turn Dialogue"],
+                    img: './projects/HELLO.jpg',
+                    tags: ['LLMs', 'Multi-turn Dialogue', 'Ongoing'],
                     en: {
-                        title: "Preparing",
-                        desc: "Preparing"
+                        title: 'Identifying Human Values Reflected in Multi-turn User–LLM Dialogues (Ongoing)',
+                        desc: 'Exploratory research project at the University of Tsukuba (presented at Shonan Offsite 2026). Investigates how to identify human values reflected in a user\'s current request by selectively leveraging multi-turn dialogue history grounded in a multi-level value taxonomy, as well as diagnosing value alignment in LLM responses.'
                     },
                     zh: {
-                        title: "Preparing",
-                        desc: "Preparing"
+                        title: '多轮人机对话中所反映的人类价值观识别（进行中）',
+                        desc: '筑波大学阶段探索课题（于 Shonan Offsite 2026 作研究汇报）。研究如何在多轮对话场景下有选择地利用历史上下文，结合多层级价值观分类体系识别当前用户请求中所反映的价值观，并评估大语言模型回复的对齐表现。'
                     },
                     ja: {
-                        title: "Preparing",
-                        desc: "Preparing"
+                        title: 'マルチターン対話に反映された人間的価値観の識別（進行中）',
+                        desc: '筑波大学における探索的研究プロジェクト（Shonan Offsite 2026 にて発表）。多階層の価値観分類体系に基づき、マルチターン対話履歴を選択的に活用して現在のユーザー要求に反映された価値観を識別するとともに、LLM 応答のアライメントを診断する手法を検討しています。'
                     }
                 },
                 {
-                    img: "./projects/2.jpg",
-                    tags: ["GNN", "Mathematical Reasoning"],
+                    img: './projects/FEHU.jpg',
+                    tags: ['LLMs', 'LoRA SFT', 'Structured Generation', 'vLLM'],
                     en: {
-                        title: "Heterogeneous Graph Neural Network for Mathematical Reasoning",
-                        desc: "Enhanced GraphMR by addressing the limitation of homogeneous node representations in semantic discrimination. Built a heterogeneous-graph reasoning model using an R-GCN encoder and Transformer decoder, achieving strong results on symbolic expression tasks."
+                        title: 'NTCIR-19 FEHU: Actor-Conditioned Human Value Recognition with LLMs',
+                        desc: 'Co-first author of the IIUoT team submission; led the main experiments and solely designed the poster and delivered the conference presentation in Tokyo (Dec. 2026). Formulated all four article- and subevent-level subtasks as unified structured JSON generation, fine-tuning Qwen3-8B with LoRA and article-level oversampling (4× for rare Level-1 labels, 2× for contradictory directions). Built a controlled vLLM inference and deterministic JSON post-processing pipeline to benchmark multiple LLMs (Qwen3-8B, Llama-3.1-8B, Ministral-3-8B, Doubao-Seed-1.6) alongside ablation and context-length sensitivity analyses. Achieved official test Micro-F1 of 70.42 (1a), 59.79 (1b), 52.33 (2a), and 46.68 (2b), with +6.48 pp overall Level-1 Micro-F1 and +8.09 pp Macro-F1 gains in matched dev-set ablation.'
                     },
                     zh: {
-                        title: "基于异构图神经网络的数学推理",
-                        desc: "改进了 GraphMR 模型，解决同构节点表示在语义区分上的局限性。利用 R-GCN 编码器和 Transformer 解码器构建了异构图推理模型，在符号表达式任务上取得了优异表现。"
+                        title: 'NTCIR-19 FEHU：基于大语言模型的行为主体条件人类价值观识别',
+                        desc: 'IIUoT 团队共同第一作者，负责主要实验，并独立完成海报制作与东京现场发表（2026年12月）。将篇章级与子事件级四个多标签子任务统一建模为结构化 JSON 生成问题，对 Qwen3-8B 采用结合稀有标签（4×）与对立方向（2×）过采样的 LoRA 微调策略；搭建严格控制变量的 vLLM 推理与确定性 JSON 后处理管线，系统对比了 Qwen3-8B、Llama-3.1-8B、Ministral-3-8B 及 Doubao-Seed-1.6 等基线模型，并完成过采样消融与上下文长度敏感性验证。最终在官方测试集四项子任务上取得 70.42 / 59.79 / 52.33 / 46.68 的 Micro-F1，开发集消融中 Level-1 总体 Micro-F1 提升 6.48 个百分点、Macro-F1 提升 8.09 个百分点。'
                     },
                     ja: {
-                        title: "数学的推論のための異種グラフニューラルネットワーク",
-                        desc: "GraphMRを拡張し、同種ノード表現による意味的識別の限界を克服。R-GCNエンコーダとTransformerデコーダを用いた異種グラフ推論モデルを構築し、シンボリック数式タスクで強力な結果を達成しました。"
+                        title: 'NTCIR-19 FEHU：LLM を用いた行為者条件付きの人間的価値観認識',
+                        desc: 'IIUoT チームの共同筆頭著者として主要な実験を担当し、ポスター制作および東京での現地発表（2026年12月）を単独で担当しました。記事単位・サブイベント単位の 4 つのマルチラベルサブタスクを統一的な構造化 JSON 生成として定式化し、希少 Level-1 ラベル（4 倍）と対立方向ラベル（2 倍）のオーバーサンプリングを組み合わせた Qwen3-8B の LoRA 微調整を実施。統制された vLLM 推論・決定的 JSON 後処理パイプラインを構築して複数モデル（Qwen3-8B、Llama-3.1-8B、Ministral-3-8B、Doubao-Seed-1.6）を比較評価し、公式テストで Micro-F1 70.42（1a）/ 59.79（1b）/ 52.33（2a）/ 46.68（2b）、開発セットのアブレーションで Level-1 全体 Micro-F1 +6.48 pt・Macro-F1 +8.09 pt の改善を確認しました。'
                     }
                 },
                 {
-                    img: "./projects/1.jpg",
-                    tags: ["Deep Learning", "Convolutional Neural Networks", "Attention Mechanism"],
+                    img: './projects/IPDD.jpg',
+                    tags: ['Deep Learning', 'Computer Vision', 'GNSS & GIS Geofencing', 'System Design'],
                     en: {
-                        title: "Intelligent Pavement Damage Detection",
-                        desc: "Undergraduate Thesis. Developed an intelligent detection system using YOLOv5 and integrated the Efficient Local Attention (ELA) module. Built a UAV-based pavement dataset (2,400+ images) achieving a 13.9% improvement in mAP compared to the baseline."
+                        title: 'Intelligent Pavement Damage Detection',
+                        desc: 'Originally conceived under the Undergraduate Innovation Program as an end-to-end road inspection web platform (Vue + Node.js) combining UAV-mounted GNSS and stereo depth sensing for real-time localization with GDAL-based GIS electronic geofencing to isolate highway boundaries. For the undergraduate thesis, I focused on the core deep learning detector—integrating Efficient Local Attention (ELA) into YOLOv5 and curating a UAV pavement dataset (2,400+ images, 11k+ annotations), achieving a 13.9% improvement in mAP@0.5:0.95 over the baseline.'
                     },
                     zh: {
-                        title: "基于深度学习的路面破损智能检测",
-                        desc: "本科毕业设计。基于 YOLOv5 开发了智能检测系统，并引入了 ELA 注意力机制。构建了无人机路面数据集（2400+图片），mAP 指标相比基线模型提升了13.9%。"
+                        title: '基于深度学习的路面破损智能检测与系统设计',
+                        desc: '项目最初源于大学生创新训练计划，构思为一套面向实际养护场景的端到端 Web 检测平台（Vue + Node.js）：利用无人机搭载 GNSS 与双目深度相机实现实时定位，并通过 GDAL 将公路边界投影为 GIS 电子围栏以限定检测区域。本科毕业论文阶段聚焦核心视觉算法落地，在 YOLOv5 中引入 ELA 局部注意力机制，自建无人机路面破损数据集（2,400+ 张图像、1.1 万+ 标注），相比基线模型将 mAP@0.5:0.95 提升了 13.9%。'
                     },
                     ja: {
-                        title: "ディープラーニングに基づく路面損傷インテリジェント検知",
-                        desc: "卒業論文。YOLOv5を使用し、ELAモジュールを統合したインテリジェント検知システムを開発。UAVベースの路面データセット（2,400以上の画像）を構築し、ベースラインと比較してmAPが13.9%向上しました。"
+                        title: 'ディープラーニングに基づく路面損傷インテリジェント検知とシステム構想',
+                        desc: '大学生イノベーション訓練プログラムにて、UAV 搭載の GNSS とステレオ深度カメラによるリアルタイム測位、GDAL を用いた道路境界の GIS ジオフェンシング、および Vue + Node.js による可視化 Web プラットフォームを統合した点検システムとして構想しました。卒業論文では中核となる検知アルゴリズムに注力し、YOLOv5 に Efficient Local Attention（ELA）を組み込むとともに、UAV 路面データセット（2,400 枚以上・1.1 万件以上のアノテーション）を構築し、ベースライン比で mAP@0.5:0.95 を 13.9% 向上させました。'
+                    }
+                },
+                {
+                    img: './projects/GraphBU.jpg',
+                    tags: ['Graph2Seq', 'Bottom-up GNN', 'Symbolic Reasoning'],
+                    en: {
+                        title: 'Bottom-up Graph Representation Learning for Symbolic Expression Solving (GraphBU)',
+                        desc: 'Collaborative research project at MAC-Lab (contributed to core technical discussions and model refinement). Reformulated abstract syntax trees into child-to-parent DAGs and designed GraphBU—a Graph2Seq architecture featuring topological bottom-up message passing from leaf to root, jump-connection inter-layer aggregation to prevent over-smoothing in deeper stacks, and a Transformer decoder—reaching 99.85% on POLY1, 87.11% on POLY6, and 93.76% on MBA.'
+                    },
+                    zh: {
+                        title: '面向符号表达式求解的自底向上图表示学习（GraphBU）',
+                        desc: 'MAC-Lab 团队协作研究课题（参与核心技术讨论与模型方案完善）。将数学表达式的抽象语法树转化为由子节点指向父节点的有向无环图（DAG），提出 GraphBU 架构：通过自叶节点至根节点的拓扑自底向上消息传递、缓解深层过平滑的 Jump 层间聚合机制以及 Transformer 解码器，在 POLY1、POLY6 和 MBA 基准上分别达到 99.85%、87.11% 和 93.76% 的准确率。'
+                    },
+                    ja: {
+                        title: '数式解法のためのボトムアップグラフ表現学習（GraphBU）',
+                        desc: 'MAC-Lab での共同研究プロジェクト（中核的な技術議論およびモデル改善に参画）。数式の抽象構文木を子から親へ向かう DAG に変換し、葉ノードから根ノードへのトポロジカルなボトムアップメッセージ伝播、多層化に伴う過平滑化を抑える Jump 層間集約、および Transformer デコーダを組み合わせた GraphBU を提案。POLY1 で 99.85%、POLY6 で 87.11%、MBA で 93.76% の精度を達成しました。'
+                    }
+                },
+                {
+                    img: './projects/HGNN.jpg',
+                    tags: ['Heterogeneous GNN', 'R-GCN', 'Mathematical Reasoning'],
+                    en: {
+                        title: 'Heterogeneous Graph Neural Network for Mathematical Reasoning',
+                        desc: 'Extended GraphMR (EMNLP 2021) by addressing the inability of homogeneous graph representations to capture semantic distinctions among operators, variables, and constants. Formulated symbolic expressions as heterogeneous DAGs with typed nodes, learnable dense constant embeddings, and syntactic dependency edges, paired with a relation-specific R-GCN encoder (with basis decomposition) and a Transformer decoder. Achieved 99.7% accuracy on POLY1 and 92.9% on MBA.'
+                    },
+                    zh: {
+                        title: '基于异构图神经网络的数学推理',
+                        desc: '针对 GraphMR（EMNLP 2021）将所有节点同构处理、难以区分运算符、变量与常量语义差异的局限，将数学表达式建模为异构有向无环图（DAG），引入分类型节点、可学习常量稠密嵌入及句法依赖边；结合带基分解的关系图卷积（R-GCN）编码器与 Transformer 解码器进行符号求解，在 POLY1 上取得 99.7%、MBA 上取得 92.9% 的准确率。'
+                    },
+                    ja: {
+                        title: '数学的推論のための異種グラフニューラルネットワーク',
+                        desc: 'GraphMR（EMNLP 2021）における同種ノード表現が演算子・変数・定数の意味的差異を捉えきれない課題を改善。型付きノード、学習可能な定数埋め込み、構文依存エッジからなる異種 DAG で数式を表現し、基底分解を用いた R-GCN エンコーダと Transformer デコーダを組み合わせた推論モデルを構築しました。POLY1 で 99.7%、MBA で 92.9% の精度を達成しています。'
                     }
                 }
             ],
 
-            // ★ 出版物列表 ★
             publications: [
                 {
-                    en: { text: "Preparing", link: "" },
-                    zh: { text: "Preparing", link: "" },
-                    ja: { text: "Preparing", link: "" }
+                    html: 'Zhiying Zhuang*, <strong>Xunqi Lu*</strong>, and Haitao Yu. “IIUoT at the NTCIR-19 FEHU Task: LoRA fine-tuning with rare-label and direction-aware oversampling for actor-conditioned human value recognition.” <em class="text-gray-600">Proceedings of the 19th NTCIR Conference on Evaluation of Information Access Technologies (NTCIR-19)</em>, FEHU Shared Task, Tokyo, Japan, Dec. 2026.',
+                    note: {
+                        en: '* Equal contribution',
+                        zh: '* 共同第一作者',
+                        ja: '* 共同筆頭著者'
+                    },
+                    links: [
+                        { label: 'PDF', url: 'https://research.nii.ac.jp/ntcir/workshop/OnlineProceedings19/pdf/ntcir/02-NTCIR19-FEHU-ZhuangZ.pdf' },
+                        { label: 'Code', url: 'https://github.com/ii-research/FEHU_IIUOT' }
+                    ]
+                },
+                {
+                    html: '<span lang="zh-CN"><strong>卢勋琦</strong>. 基于深度学习的路面破损智能检测[D]. 合肥: 合肥工业大学, 2025.</span>',
+                    note: {
+                        en: 'B.E. Thesis',
+                        zh: '本科毕业论文',
+                        ja: '学士論文'
+                    },
+                    links: []
                 }
             ],
 
-            // ★ 奖项列表 ★
             awards: [
                 {
-                    en: { name: "Project Leader, Undergraduate Innovation and Entrepreneurship Training Program (Project: Intelligent Pavement Damage Detection System Based on GNSS and Deep Learning)", desc: "2024" },
-                    zh: { name: "校级大学生创新创业训练计划项目（《基于GNSS与深度学习的路面破损智能检测系统》）主持人", desc: "2024" },
-                    ja: { name: "合肥工業大学大学生イノベーション・起業トレーニングプログラム（「GNSSとディープラーニングに基づく路面損傷インテリジェント検知システム」）プロジェクト責任者", desc: "2024" }
+                    year: '2024',
+                    en: 'Project Leader, Undergraduate Innovation and Entrepreneurship Training Program (Intelligent Pavement Damage Detection System Based on GNSS and Deep Learning)',
+                    zh: '校级大学生创新创业训练计划项目（《基于GNSS与深度学习的路面破损智能检测系统》）主持人',
+                    ja: '合肥工業大学大学生イノベーション・起業トレーニングプログラム（「GNSS とディープラーニングに基づく路面損傷インテリジェント検知システム」）プロジェクト責任者'
                 },
                 {
-                    en: { name: "Third Prize in Operation/Paper Track, the 15th National University GIS Skills Competition", desc: "2023" },
-                    zh: { name: "第十五届全国高校GIS技能大赛操作赛道/论文赛道组三等奖", desc: "2023" },
-                    ja: { name: "第15回全国大学GIS技能大会 操作・論文部門 三等賞", desc: "2023" }
+                    year: '2023',
+                    en: 'Third Prize (Operation / Paper Track), 15th National University GIS Skills Competition',
+                    zh: '第十五届全国高校GIS技能大赛操作赛道/论文赛道组三等奖',
+                    ja: '第15回全国大学GIS技能大会 操作・論文部門 三等賞'
                 },
                 {
-                    en: { name: "Bronze Award in Undergraduate Creative Group, the 9th \"Internet+\" Undergraduate Innovation and Entrepreneurship Competition of Hefei University of Technology (Project Leader: \"Anxing - Intelligent High-Speed Railway Operation Safety Detection System\")", desc: "2023" },
-                    zh: { name: "第九届合肥工业大学“互联网+”大学生创新创业大赛本科生创意组铜奖（《安行：高铁运行安全智能检测系统》项目负责人）", desc: "2023" },
-                    ja: { name: "第9回合肥工業大学「インターネット+」大学生イノベーション・起業コンテスト 学部生アイデア部門 銅賞（「安行：高速鉄道運行安全インテリジェント検知システム」プロジェクト責任者）", desc: "2023" }
+                    year: '2023',
+                    en: 'Bronze Award (Undergraduate Creative Group), 9th "Internet+" Innovation and Entrepreneurship Competition, HFUT (Project Leader: Anxing Intelligent High-Speed Railway Safety Detection System)',
+                    zh: '第九届合肥工业大学“互联网+”大学生创新创业大赛本科生创意组铜奖（《安行：高铁运行安全智能检测系统》项目负责人）',
+                    ja: '第9回合肥工業大学「インターネット+」大学生イノベーション・起業コンテスト 学部生アイデア部門 銅賞（「安行：高速鉄道運行安全インテリジェント検知システム」プロジェクト責任者）'
                 },
                 {
-                    en: { name: "Excellence Award in GIS Application Development Group, Esri Cup China University Students' GIS Software Development Competition", desc: "2023" },
-                    zh: { name: "易智瑞杯中国大学生GIS软件开发竞赛·GIS应用开发组优胜奖", desc: "2023" },
-                    ja: { name: "易智瑞杯中国大学生GISソフトウェア開発コンテスト GISアプリケーション開発部門 優秀賞", desc: "2023" }
+                    year: '2023',
+                    en: 'Excellence Award (GIS Application Development Group), Esri Cup China University Students\' GIS Software Development Competition',
+                    zh: '易智瑞杯中国大学生GIS软件开发竞赛·GIS应用开发组优胜奖',
+                    ja: '易智瑞杯中国大学生GISソフトウェア開発コンテスト GISアプリケーション開発部門 優秀賞'
                 },
                 {
-                    en: { name: "Third Prize in GIS Application Development Group, the 13th Anhui Provincial College Students' GIS Skills Competition and Yangtze River Delta Spatial Information Technology Competition", desc: "2023" },
-                    zh: { name: "安徽省第十三届大学生GIS技能大赛暨长三角空间信息技术大赛GIS应用开发组三等奖", desc: "2023" },
-                    ja: { name: "安徽省第13回大学生GIS技能大会および長江デルタ空間情報技術コンテスト GISアプリケーション開発部門 三等賞", desc: "2023" }
+                    year: '2023',
+                    en: 'Third Prize (GIS Application Development Group), 13th Anhui Provincial College Students\' GIS Skills Competition & Yangtze River Delta Spatial Information Technology Competition',
+                    zh: '安徽省第十三届大学生GIS技能大赛暨长三角空间信息技术大赛GIS应用开发组三等奖',
+                    ja: '安徽省第13回大学生GIS技能大会および長江デルタ空間情報技術コンテスト GISアプリケーション開発部門 三等賞'
                 },
                 {
-                    en: { name: "Second Prize, the 17th iCAN College Students' Innovation and Entrepreneurship Competition (Hefei University of Technology Preliminary)", desc: "2023" },
-                    zh: { name: "第十七届iCan大学生创新创业合肥工业大学选拔赛二等奖", desc: "2023" },
-                    ja: { name: "第17回iCAN大学生イノベーション・起業コンテスト 合肥工業大学予選 二等賞", desc: "2023" }
+                    year: '2023',
+                    en: 'Second Prize, 17th iCAN College Students\' Innovation and Entrepreneurship Competition (HFUT Preliminary)',
+                    zh: '第十七届iCAN大学生创新创业大赛合肥工业大学选拔赛二等奖',
+                    ja: '第17回iCAN大学生イノベーション・起業コンテスト 合肥工業大学予選 二等賞'
                 },
                 {
-                    en: { name: "Third Prize, Big Data and Artificial Intelligence Application Competition, Hefei University of Technology", desc: "2023" },
-                    zh: { name: "合肥工业大学大数据与人工智能应用竞赛三等奖", desc: "2023" },
-                    ja: { name: "合肥工業大学ビッグデータ及び人工知能応用コンテスト 三等賞", desc: "2023" }
+                    year: '2023',
+                    en: 'Third Prize, Big Data and Artificial Intelligence Application Competition, HFUT',
+                    zh: '合肥工业大学大数据与人工智能应用竞赛三等奖',
+                    ja: '合肥工業大学ビッグデータ及び人工知能応用コンテスト 三等賞'
                 },
                 {
-                    en: { name: "Advanced Individual of the Student Community Self-Governance Committee, 2022-2023 Academic Year", desc: "2023" },
-                    zh: { name: "2022-2023学年学生社区自律委员会先进个人", desc: "2023" },
-                    ja: { name: "2022-2023学年度 学生コミュニティ自律委員会 先進個人", desc: "2023" }
+                    year: '2023',
+                    en: 'Advanced Individual, Student Community Self-Governance Committee (2022–2023)',
+                    zh: '2022–2023学年学生社区自律委员会先进个人',
+                    ja: '2022–2023学年度 学生コミュニティ自律委員会 先進個人'
                 },
                 {
-                    en: { name: "Second Prize, the 11th Water Conservancy Innovation Design Competition, Hefei University of Technology", desc: "2023" },
-                    zh: { name: "合肥工业大学第十一届水利创新设计大赛二等奖", desc: "2023" },
-                    ja: { name: "合肥工業大学第11回水利イノベーションデザインコンテスト 二等賞", desc: "2023" }
+                    year: '2023',
+                    en: 'Second Prize, 11th Water Conservancy Innovation Design Competition, HFUT',
+                    zh: '合肥工业大学第十一届水利创新设计大赛二等奖',
+                    ja: '合肥工業大学第11回水利イノベーションデザインコンテスト 二等賞'
                 },
                 {
-                    en: { name: "Third Prize in Map Story Group, Esri Cup China University Students' GIS Software Development Competition", desc: "2022" },
-                    zh: { name: "易智瑞杯中国大学生GIS软件开发竞赛·地图故事组比赛三等奖", desc: "2022" },
-                    ja: { name: "易智瑞杯中国大学生GISソフトウェア開発コンテスト マップストーリー部門 三等賞", desc: "2022" }
+                    year: '2022',
+                    en: 'Third Prize (Map Story Group), Esri Cup China University Students\' GIS Software Development Competition',
+                    zh: '易智瑞杯中国大学生GIS软件开发竞赛·地图故事组三等奖',
+                    ja: '易智瑞杯中国大学生GISソフトウェア開発コンテスト マップストーリー部門 三等賞'
                 },
                 {
-                    en: { name: "Second Prize in Provincial Competition, the 3rd National English Proficiency Competition for College Students", desc: "2022" },
-                    zh: { name: "第三届全国高等院校英语能力大赛省赛二等奖", desc: "2022" },
-                    ja: { name: "第3回全国大学英語能力コンテスト 省大会 二等賞", desc: "2022" }
+                    year: '2022',
+                    en: 'Second Prize (Provincial), 3rd National English Proficiency Competition for College Students',
+                    zh: '第三届全国高等院校英语能力大赛省赛二等奖',
+                    ja: '第3回全国大学英語能力コンテスト 省大会 二等賞'
                 },
                 {
-                    en: { name: "Third Prize in the Finals of \"Pigaiwang Cup\" National English Vocabulary Competition for College Students", desc: "2022" },
-                    zh: { name: "“批改网杯”全国大学生英语词汇大赛决赛三等奖", desc: "2022" },
-                    ja: { name: "「批改網杯」全国大学生英語語彙コンテスト 決勝 三等賞", desc: "2022" }
+                    year: '2022',
+                    en: 'Third Prize (Finals), "Pigaiwang Cup" National English Vocabulary Competition for College Students',
+                    zh: '“批改网杯”全国大学生英语词汇大赛决赛三等奖',
+                    ja: '「批改網杯」全国大学生英語語彙コンテスト 決勝 三等賞'
                 },
                 {
-                    en: { name: "National Second Prize, National English Translation Competition for College Students", desc: "2021" },
-                    zh: { name: "全国大学生英语翻译大赛国家级二等奖", desc: "2021" },
-                    ja: { name: "全国大学生英語翻訳コンテスト 国家級二等賞", desc: "2021" }
+                    year: '2021',
+                    en: 'National Second Prize, National English Translation Competition for College Students',
+                    zh: '全国大学生英语翻译大赛国家级二等奖',
+                    ja: '全国大学生英語翻訳コンテスト 国家級二等賞'
                 },
                 {
-                    en: { name: "The 11th Shangxin Scholarship", desc: "2021" },
-                    zh: { name: "第十一届尚新奖学金", desc: "2021" },
-                    ja: { name: "第11回尚新奨学金", desc: "2021" }
+                    year: '2021',
+                    en: 'The 11th Shangxin Scholarship',
+                    zh: '第十一届尚新奖学金',
+                    ja: '第11回尚新奨学金'
                 }
             ]
         };
 
+        // ---- DOM Cache ----
+        const dom = {
+            interests: document.getElementById('interests-list'),
+            education: document.getElementById('education-list'),
+            experiences: document.getElementById('experience-list'),
+            projects: document.getElementById('projects-list'),
+            publications: document.getElementById('publications-list'),
+            awards: document.getElementById('awards-list'),
+            langBtns: document.querySelectorAll('.lang-btn'),
+            navLinks: document.querySelectorAll('.sidebar-link'),
+            sections: document.querySelectorAll('main > section[id]'),
+            lightbox: document.getElementById('lightbox'),
+            lightboxImg: document.getElementById('lightbox-img'),
+            lightboxClose: document.getElementById('lightbox-close'),
+            scrollTop: document.getElementById('scroll-top')
+        };
 
-        // -------------------------------------------------------------------------
-        // -------------------------------------------------------------------------
-        //                      ↓↓↓ 【核心渲染引擎】 ↓↓↓
-        // -------------------------------------------------------------------------
-        // -------------------------------------------------------------------------
-        function renderDynamicContent(lang) {
+        // ---- Renderers ----
+        function renderInterests(lang) {
+            dom.interests.innerHTML = SITE.interests
+                .map(item => `
+                    <li class="flex items-center">
+                        <span class="w-2 h-2 rounded-full bg-gray-700 mr-4 shrink-0"></span>
+                        <span>${item[lang]}</span>
+                    </li>
+                `).join('');
+        }
 
-            // 渲染兴趣
-            // 圆点颜色 bg-gray-700
-            // 文字大小 text-lg，颜色 text-gray-700 (与 About Me 介绍文字同色同大小)
-            document.getElementById('interests-list').innerHTML = homepageData.interests.map(item => `
-                <li class="flex items-center"><span class="w-2.5 h-2.5 rounded-full bg-gray-700 mr-4"></span><span class="text-lg text-gray-700">${item[lang]}</span></li>
-            `).join('');
+        function renderEducation(lang) {
+            dom.education.innerHTML = SITE.education
+                .map(item => `
+                    <li class="flex items-start gap-5">
+                        <i class="fa-solid fa-graduation-cap text-gray-400 mt-1 text-2xl shrink-0" aria-hidden="true"></i>
+                        <div>
+                            <div class="text-lg font-medium text-gray-900">${item[lang].degree}</div>
+                            <div class="text-base text-gray-600 mt-1">${item[lang].school}</div>
+                        </div>
+                    </li>
+                `).join('');
+        }
 
-            // 渲染教育
-            document.getElementById('education-list').innerHTML = homepageData.education.map(item => `
-                <li class="flex items-start gap-6">
-                    <i class="fa-solid fa-graduation-cap text-gray-400 mt-1 text-2xl"></i>
-                    <div>
-                        <!-- degree 字体大小与 About Me 一致(text-lg)，颜色为黑色(text-gray-900) -->
-                        <div class="text-lg font-medium text-gray-900">${item[lang].degree}</div>
-                        <!-- school 字体缩小(text-base)，保持比 degree 小 -->
-                        <div class="text-base text-gray-600 mt-1">${item[lang].school}</div>
-                    </div>
-                </li>
-            `).join('');
+        function renderExperiences(lang) {
+            const total = SITE.experiences.length;
+            dom.experiences.innerHTML = SITE.experiences
+                .map((exp, idx) => {
+                    const d = exp[lang];
+                    const hasTop = total > 1 && idx > 0;
+                    const hasBottom = total > 1 && idx < total - 1;
+                    const dotClass = exp.current ? 'bg-blue-500' : 'bg-white border-2 border-blue-500';
 
-            // 渲染经历（自动计算连线和圆点）
-            document.getElementById('experience-list').innerHTML = homepageData.experiences.map((exp, index) => {
-                const isFirst = index === 0;
-                const isLast = index === homepageData.experiences.length - 1;
-                const data = exp[lang];
+                    return `
+                        <div class="relative pl-10 md:pl-14">
+                            ${hasTop ? '<div class="absolute left-[15px] top-0 h-1/2 w-[2px] bg-blue-200"></div>' : ''}
+                            ${hasBottom ? '<div class="absolute left-[15px] top-1/2 -bottom-12 w-[2px] bg-blue-200"></div>' : ''}
+                            <div class="absolute left-[8px] top-1/2 -translate-y-1/2 w-4 h-4 ${dotClass} rounded-full ring-4 ring-gray-100 z-10"></div>
 
-                let linesHTML = '';
-                if (homepageData.experiences.length > 1) {
-                    if (isFirst) {
-                        linesHTML = `<div class="absolute left-[15px] top-1/2 -bottom-16 w-[2px] bg-blue-200 z-0"></div>`;
-                    } else if (isLast) {
-                        linesHTML = `<div class="absolute left-[15px] top-0 h-1/2 w-[2px] bg-blue-200 z-0"></div>`;
-                    } else {
-                        linesHTML = `
-                            <div class="absolute left-[15px] top-0 h-1/2 w-[2px] bg-blue-200 z-0"></div>
-                            <div class="absolute left-[15px] top-1/2 -bottom-16 w-[2px] bg-blue-200 z-0"></div>
-                        `;
-                    }
-                }
-
-                const circleClass = exp.isCurrent ? "bg-blue-500" : "bg-white border-2 border-blue-500";
-
-                // lg:-ml-[64px] 是经过精密计算的，用来将文字左侧对齐到 logo 的垂直中心
-                // org: 颜色 text-gray-900，大小 text-lg
-                // role: 大小 text-xl，颜色 text-gray-500
-                // desc: 字体为 text-base
-                return `
-                    <div class="relative pl-12 md:pl-16 group">
-                        ${linesHTML}
-                        <div class="absolute left-[8px] top-1/2 -translate-y-1/2 w-4 h-4 ${circleClass} rounded-full ring-4 ring-gray-100 z-10"></div>
-                        <div class="bg-white p-8 md:p-10 rounded-xl border border-gray-200/60 shadow-md hover:shadow-xl hover:-translate-y-1 transition-all duration-300 ease-out will-change-transform">
-                            <div class="flex flex-col lg:flex-row gap-6 lg:gap-8 items-center lg:items-start">
-                                <div class="hidden lg:block flex-shrink-0 pt-1.5">
-                                    <img src="${exp.logo}" alt="Logo" class="w-16 h-16 rounded-full object-cover border border-gray-200 shadow-sm bg-white">
-                                </div>
-                                <div class="flex-1 w-full text-left">
-                                    <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center mb-2">
-                                        <h3 class="text-xl font-bold text-gray-500">${data.role}</h3>
-                                        <div class="text-base text-gray-500 font-medium mt-1 lg:mt-0">${data.time}</div>
+                            <article class="bg-white p-7 md:p-9 rounded-xl border border-gray-200/70 shadow-sm hover:shadow-lg hover:-translate-y-0.5 transition-all duration-300">
+                                <div class="flex items-start gap-5">
+                                    <img src="${exp.logo}" alt="" class="hidden sm:block w-14 h-14 rounded-full object-cover border border-gray-200 shrink-0 mt-0.5 bg-white">
+                                    <div class="flex-1 min-w-0">
+                                        <div class="flex flex-col lg:flex-row lg:items-baseline lg:justify-between gap-1">
+                                            <h3 class="text-xl font-bold text-gray-900">${d.role}</h3>
+                                            <span class="text-sm text-gray-500 font-medium shrink-0">${d.time}</span>
+                                        </div>
+                                        <div class="text-base font-medium text-gray-600 mt-1">${d.org}</div>
                                     </div>
-                                    <div class="text-lg text-gray-900 mb-3">${data.org}</div>
-                                    <ul class="list-disc list-outside ml-6 lg:-ml-[64px] text-gray-600 space-y-1.5 text-base leading-relaxed mt-4">
-                                        ${data.desc.map(d => `<li>${d}</li>`).join('')}
-                                    </ul>
                                 </div>
-                            </div>
+                                <ul class="list-disc pl-5 mt-5 space-y-1.5 text-gray-600 text-base leading-relaxed">
+                                    ${d.desc.map(line => `<li>${line}</li>`).join('')}
+                                </ul>
+                            </article>
                         </div>
-                    </div>
-                `;
-            }).join('');
-
-            // 渲染项目
-            document.getElementById('projects-list').innerHTML = homepageData.projects.map(proj => {
-                const data = proj[lang];
-                const tagsHTML = proj.tags.map(tag => `<span class="bg-gray-50 border border-gray-200 px-4 py-2 rounded-full shadow-sm">${tag}</span>`).join('');
-                return `
-                    <div class="flex flex-col lg:flex-row gap-12 items-center group">
-                        <div class="order-1 lg:w-2/5 w-full flex-shrink-0 relative overflow-hidden rounded-xl shadow-md cursor-pointer hover:shadow-xl transition-shadow" onclick="openLightbox('${proj.img}')">
-                            <img src="${proj.img}" alt="Project" class="w-full h-auto object-cover hover:scale-105 transition-transform duration-500 bg-white">
-                        </div>
-                        <div class="order-2 lg:w-3/5 w-full text-left">
-                            <h3 class="text-2xl font-semibold text-gray-900 mb-5">${data.title}</h3>
-                            <p class="text-gray-700 mb-6 text-base leading-relaxed">${data.desc}</p>
-                            <div class="flex flex-wrap gap-3 text-sm font-semibold text-gray-600 mt-2">
-                                ${tagsHTML}
-                            </div>
-                        </div>
-                    </div>
-                `;
-            }).join('');
-
-            // 渲染出版物
-            // 字体大小为 text-lg
-            document.getElementById('publications-list').innerHTML = homepageData.publications.map(pub => `
-                <li class="text-lg">
-                    <span>${pub[lang].text}</span>
-                    <a href="${pub[lang].link}" target="_blank" class="text-blue-500 hover:text-blue-700 underline break-all">${pub[lang].link}</a>
-                </li>
-            `).join('');
-
-            // 渲染奖项
-            // 字体大小为 text-lg
-            // 取消标点和前面的小圆点已在 HTML 结构(list-none)和数据中处理
-            document.getElementById('awards-list').innerHTML = homepageData.awards.map(award => `
-                <li class="text-lg"><span>${award[lang].name}</span> <span class="text-gray-500">${award[lang].desc}</span></li>
-            `).join('');
+                    `;
+                }).join('');
         }
 
-        function setLang(lang) {
-            // 替换静态文字
+        function renderProjects(lang) {
+            dom.projects.innerHTML = SITE.projects
+                .map(proj => {
+                    const d = proj[lang];
+                    const tags = proj.tags
+                        .map(tag => `<span class="bg-gray-50 border border-gray-200 px-3.5 py-1.5 rounded-full text-xs font-semibold text-gray-600">${tag}</span>`)
+                        .join('');
+
+                    return `
+                        <article class="flex flex-col lg:flex-row gap-10 items-center">
+                            <div class="lg:w-2/5 w-full shrink-0 overflow-hidden rounded-xl shadow-md cursor-zoom-in hover:shadow-xl transition-shadow bg-gray-50" data-lightbox="${proj.img}">
+                                <img src="${proj.img}" alt="${d.title}" class="w-full h-auto object-cover hover:scale-105 transition-transform duration-500 bg-white">
+                            </div>
+                            <div class="lg:w-3/5 w-full text-left">
+                                <h3 class="text-2xl font-semibold text-gray-900 mb-4">${d.title}</h3>
+                                <p class="text-gray-700 mb-5 text-base leading-relaxed">${d.desc}</p>
+                                <div class="flex flex-wrap gap-2.5">${tags}</div>
+                            </div>
+                        </article>
+                    `;
+                }).join('');
+        }
+
+        function renderPublications(lang) {
+            dom.publications.innerHTML = SITE.publications
+                .map(pub => {
+                    const note = pub.note?.[lang]
+                        ? ` <span class="text-gray-500 text-base">(${pub.note[lang]})</span>`
+                        : '';
+                    const links = (pub.links || [])
+                        .filter(l => l.url)
+                        .map(l => `<a href="${l.url}" target="_blank" rel="noopener noreferrer" class="text-blue-600 hover:text-blue-800 underline ml-1.5">[${l.label}]</a>`)
+                        .join('');
+
+                    return `<li>${pub.html}${note}${links}</li>`;
+                }).join('');
+        }
+
+        function renderAwards(lang) {
+            dom.awards.innerHTML = SITE.awards
+                .map(award => `
+                    <li class="flex items-baseline justify-between gap-6 border-b border-gray-100 pb-3 last:border-b-0">
+                        <span class="text-gray-800">${award[lang]}</span>
+                        <span class="text-sm font-medium text-gray-400 shrink-0 tabular-nums">${award.year}</span>
+                    </li>
+                `).join('');
+        }
+
+        // ---- Language State ----
+        function resolveInitialLang() {
+            const param = new URLSearchParams(window.location.search).get('lang');
+            if (param && SITE.i18n[param]) return param;
+            try {
+                const saved = localStorage.getItem('preferred_lang');
+                if (saved && SITE.i18n[saved]) return saved;
+            } catch {}
+            return SITE.defaultLang;
+        }
+
+        function applyLanguage(lang) {
+            const t = SITE.i18n[lang] || SITE.i18n[SITE.defaultLang];
+            document.documentElement.lang = lang;
+            document.title = t.pageTitle;
+
             document.querySelectorAll('[data-i18n]').forEach(el => {
-                const key = el.getAttribute('data-i18n');
-                if (staticTexts[lang][key]) {
-                    el.innerHTML = staticTexts[lang][key];
-                }
+                const key = el.dataset.i18n;
+                if (key in t) el.textContent = t[key];
+            });
+            document.querySelectorAll('[data-i18n-html]').forEach(el => {
+                const key = el.dataset.i18nHtml;
+                if (key in t) el.innerHTML = t[key];
             });
 
-            // 执行自动排版渲染
-            renderDynamicContent(lang);
+            renderInterests(lang);
+            renderEducation(lang);
+            renderExperiences(lang);
+            renderProjects(lang);
+            renderPublications(lang);
+            renderAwards(lang);
 
-            // 按钮高亮切换
-            document.querySelectorAll('.lang-btn').forEach(btn => {
-                btn.classList.remove('text-white', 'font-bold');
-                btn.classList.add('text-gray-400');
+            dom.langBtns.forEach(btn => {
+                const active = btn.dataset.lang === lang;
+                btn.classList.toggle('text-white', active);
+                btn.classList.toggle('font-bold', active);
+                btn.classList.toggle('text-gray-400', !active);
+                btn.setAttribute('aria-pressed', String(active));
             });
-            const activeBtn = document.getElementById('btn-' + lang);
-            if (activeBtn) {
-                activeBtn.classList.remove('text-gray-400');
-                activeBtn.classList.add('text-white', 'font-bold');
-            }
+
+            try { localStorage.setItem('preferred_lang', lang); } catch {}
         }
 
-        // =========================================================================
-        // 杂项功能（放大图片、滚动高亮等）
-        // =========================================================================
-        function openLightbox(imageSrc) {
-            const lightbox = document.getElementById('lightbox');
-            document.getElementById('lightbox-img').src = imageSrc;
-            lightbox.style.display = 'flex';
+        // ---- Interactions ----
+        function openLightbox(src) {
+            dom.lightboxImg.src = src;
+            dom.lightbox.classList.add('is-open');
+            dom.lightbox.setAttribute('aria-hidden', 'false');
             document.body.style.overflow = 'hidden';
         }
+
         function closeLightbox() {
-            document.getElementById('lightbox').style.display = 'none';
-            document.body.style.overflow = 'auto';
+            dom.lightbox.classList.remove('is-open');
+            dom.lightbox.setAttribute('aria-hidden', 'true');
+            document.body.style.overflow = '';
         }
 
-        document.addEventListener('DOMContentLoaded', () => {
-            const sections = document.querySelectorAll('section');
-            const navLinks = document.querySelectorAll('.sidebar-link');
-            const scrollTopBtn = document.getElementById('scrollTopBtn');
+        function initScrollSpy() {
+            const setActive = id => {
+                dom.navLinks.forEach(link => {
+                    link.classList.toggle('is-active', link.getAttribute('href') === `#${id}`);
+                });
+            };
 
-            window.addEventListener('scroll', () => {
-                let current = '';
-                sections.forEach(section => {
-                    if (pageYOffset >= (section.offsetTop - 100)) {
-                        current = section.getAttribute('id');
-                    }
+            const observer = new IntersectionObserver(entries => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) setActive(entry.target.id);
                 });
-                navLinks.forEach(link => {
-                    link.classList.remove('active');
-                    if (link.getAttribute('href').includes(current)) {
-                        link.classList.add('active');
-                    }
-                });
-                if (window.pageYOffset > 300) {
-                    scrollTopBtn.classList.remove('opacity-0', 'pointer-events-none', 'translate-y-4');
-                    scrollTopBtn.classList.add('opacity-100', 'pointer-events-auto', 'translate-y-0');
-                } else {
-                    scrollTopBtn.classList.add('opacity-0', 'pointer-events-none', 'translate-y-4');
-                    scrollTopBtn.classList.remove('opacity-100', 'pointer-events-auto', 'translate-y-0');
+            }, { rootMargin: '-20% 0px -70% 0px' });
+
+            dom.sections.forEach(sec => observer.observe(sec));
+            setActive('about');
+        }
+
+        function initEvents() {
+            dom.langBtns.forEach(btn => {
+                btn.addEventListener('click', () => applyLanguage(btn.dataset.lang));
+            });
+
+            dom.projects.addEventListener('click', e => {
+                const trigger = e.target.closest('[data-lightbox]');
+                if (trigger) openLightbox(trigger.dataset.lightbox);
+            });
+
+            dom.lightbox.addEventListener('click', e => {
+                if (e.target === dom.lightbox) closeLightbox();
+            });
+            dom.lightboxClose.addEventListener('click', closeLightbox);
+
+            document.addEventListener('keydown', e => {
+                if (e.key === 'Escape' && dom.lightbox.classList.contains('is-open')) {
+                    closeLightbox();
                 }
             });
-            setLang('en');
-        });
-        function scrollToTop() { window.scrollTo({ top: 0, behavior: 'smooth' }); }
+
+            window.addEventListener('scroll', () => {
+                const visible = window.scrollY > 300;
+                dom.scrollTop.classList.toggle('opacity-100', visible);
+                dom.scrollTop.classList.toggle('pointer-events-auto', visible);
+                dom.scrollTop.classList.toggle('translate-y-0', visible);
+                dom.scrollTop.classList.toggle('opacity-0', !visible);
+                dom.scrollTop.classList.toggle('pointer-events-none', !visible);
+                dom.scrollTop.classList.toggle('translate-y-3', !visible);
+            }, { passive: true });
+
+            dom.scrollTop.addEventListener('click', () => {
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            });
+        }
+
+        // ---- Init ----
+        initEvents();
+        initScrollSpy();
+        applyLanguage(resolveInitialLang());
+    })();
     </script>
 </body>
 </html>
